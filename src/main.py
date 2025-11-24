@@ -3,23 +3,18 @@ import pyreadstat
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-import six_sigmas
-import distribution_analyse
-import hampel_test
+import ee_algorithm
 
 df, meta = pyreadstat.read_sav('data.sav')
-prepared_df, meta2 = pyreadstat.read_sav('prepared_data.sav')
-sns.set_style('whitegrid')
+df_prepared, meta2 = pyreadstat.read_sav('prepared_data.sav')
+df = df.drop('k4_new', axis=1)
 
-print(df['k1'].shape)
-print(prepared_df['k1_n'].shape)
+selected_columns = df.columns[1:-1]
+prepared_selected_columns = df_prepared.columns[-15:]
 
-df_filtered = six_sigmas.delete_outliers(df[1:-1])
-print(df_filtered['k1'].shape)
+df_clean = ee_algorithm.prepare_data(df, selected_columns)
 
-df_filtered2 = six_sigmas.censoring_data(df[1:-1])
-print(df_filtered2['k1'].shape)
-
-sns.histplot(df, x='k1')
-sns.histplot(prepared_df, x='k1', color='red')
+print(len(df), len(df_prepared), len(df_clean))
+sns.histplot(df_clean, x='k18', color='green')
+#sns.histplot(df_prepared, x='k1', color='red')
 plt.show()
